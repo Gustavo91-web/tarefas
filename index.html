@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Tarefas — Gustavo Diniz</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #222;
+        }
+
+        .input-box {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            background: #dcdcdc;
+            color: #333;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #c0c0c0;
+        }
+
+        ul {
+            margin-top: 20px;
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #ffffff;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.07);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        select {
+            padding: 6px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .remove-btn {
+            padding: 6px 10px;
+            background: #ff9999;
+            border: none;
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .remove-btn:hover {
+            background: #ff6666;
+        }
+
+        footer {
+            margin-top: auto;
+            background: #f2f2f2;
+            text-align: center;
+            padding: 15px 0;
+            font-size: 14px;
+            border-top: 1px solid #ddd;
+        }
+
+        .insta-btn {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 10px 18px;
+            background: #dcdcdc;
+            color: #333;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .insta-btn:hover {
+            background: #bdbdbd;
+        }
+
+        /* POP-UP CONTADOR */
+        .popup-status {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #ffffff;
+            padding: 15px;
+            width: 180px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            font-size: 15px;
+        }
+
+        .popup-status h3 {
+            margin-top: 0;
+            font-size: 16px;
+            text-align: center;
+            color: #333;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+        }
+    </style>
+
+    <script>
+        function atualizarContador() {
+            const tarefas = document.querySelectorAll("#listaTarefas li");
+
+            let pendentes = 0;
+            let andamento = 0;
+            let concluidas = 0;
+
+            tarefas.forEach(tarefa => {
+                const status = tarefa.querySelector("select").value;
+
+                if (status === "pendente") pendentes++;
+                if (status === "andamento") andamento++;
+                if (status === "concluida") concluidas++;
+            });
+
+            document.getElementById("pendentes").innerText = pendentes;
+            document.getElementById("andamento").innerText = andamento;
+            document.getElementById("concluidas").innerText = concluidas;
+        }
+
+        function addTarefa() {
+            const tarefa = document.getElementById("tarefaInput").value;
+            if (tarefa === "") return;
+
+            const lista = document.getElementById("listaTarefas");
+
+            const li = document.createElement("li");
+            li.innerHTML = `
+                <span>${tarefa}</span>
+                <select onchange="atualizarContador()">
+                    <option value="pendente">Pendente</option>
+                    <option value="andamento">Em andamento</option>
+                    <option value="concluida">Concluída</option>
+                </select>
+                <button class="remove-btn" onclick="this.parentElement.remove(); atualizarContador();">X</button>
+            `;
+
+            lista.appendChild(li);
+            document.getElementById("tarefaInput").value = "";
+            atualizarContador();
+        }
+    </script>
+
+</head>
+<body>
+
+    <!-- POP-UP DE STATUS -->
+    <div class="popup-status">
+        <h3>Status das Tarefas</h3>
+        <div class="status-item">
+            <span>Pendentes:</span> <b id="pendentes">0</b>
+        </div>
+        <div class="status-item">
+            <span>Em andamento:</span> <b id="andamento">0</b>
+        </div>
+        <div class="status-item">
+            <span>Concluídas:</span> <b id="concluidas">0</b>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Lista de Tarefas</h2>
+
+        <div class="input-box">
+            <input type="text" id="tarefaInput" placeholder="Digite uma nova tarefa...">
+            <button onclick="addTarefa()">Adicionar</button>
+        </div>
+
+        <ul id="listaTarefas"></ul>
+    </div>
+
+    <footer>
+        <p>Gustavo Diniz da Silva</p>
+        <p>Telefone: +55 41 9590-0143</p>
+        <a class="insta-btn" href="https://instagram.com/gustavo.dinizzz" target="_blank">
+            Instagram
+        </a>
+    </footer>
+
+</body>
+</html>
